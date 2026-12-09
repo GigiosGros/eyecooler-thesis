@@ -1,0 +1,11 @@
+{
+  "title": "Toward Neuroprotective Cooling of the Eye: A Scleral-Contact Thermoelectric Device (dissertation, figures and analysis code)",
+  "upload_type": "software",
+  "description": "PhD dissertation of Luigi Mecacci, Department of Biomedical Engineering, University of Illinois Chicago (2026), with the figures made by the author and the analysis code: ex-vivo cooling analysis and micro-CT segmentation (Chapter 2), analysis of the COMSOL model exports and the finite-element heat-transfer program that re-solves them (Chapter 3), and the live-pig recording conversion and ERG statistics (Chapter 4).",
+  "creators": [
+    {"name": "Mecacci, Luigi", "affiliation": "University of Illinois Chicago, Department of Biomedical Engineering"}
+  ],
+  "license": "MIT",
+  "keywords": ["therapeutic hypothermia", "ocular cooling", "thermoelectric", "scleral contact", "optic nerve", "finite element", "electroretinography"],
+  "access_right": "open"
+}
