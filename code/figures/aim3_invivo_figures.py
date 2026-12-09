@@ -292,7 +292,7 @@ def ring_figure(ring, out):
         ax.set_title(f"{DURATION[s]}-min session", fontsize=9)
         ax.set_xlabel("Time from switch-on (min)")
         ax.set_xlim(-10, DURATION[s] + 22)
-    axes[0].set_ylabel("Ring temperature, corrected (°C)")
+    axes[0].set_ylabel("SCR temperature, corrected (°C)")
     axes[0].set_ylim(0, 36)
     handles = {}
     for ax in axes:
@@ -326,7 +326,7 @@ def iop_figure(iop, out):
         ax.set_xticks([0, 1], ["Test", "Control"])
         ax.set_xlim(-0.4, 1.4)
         ax.set_title(f"{dur}-min session", fontsize=9)
-    axes[0].set_ylabel("Change in tonometer reading\nover the session (mmHg)")
+    axes[0].set_ylabel("Post − Pre IOP (mmHg)")   # 2026-12-09 (post-defense change 7a, as the deck)
     handles = {}
     for ax in axes:
         for h, lab in zip(*ax.get_legend_handles_labels()):
@@ -336,7 +336,7 @@ def iop_figure(iop, out):
     hs = [Line2D([], [], color=handles[k].get_color(), lw=1.2) for k in labs]
     hs += [Line2D([], [], color="0.3", marker="o", ms=3.5, ls="-", lw=0.9),
            Line2D([], [], color="0.3", marker="^", ms=3.5, ls=":", lw=0.9)]
-    labs = labs + ["Ring about 9.5 °C", "Ring about 4 °C"]
+    labs = labs + ["SCR 9.5 °C", "SCR 4 °C"]   # 2026-12-09: no "about" in the legend (deck); the text defines the two groups
     # one legend below the panels, so it covers no data point
     fig.legend(hs, labs, frameon=False, fontsize=7, loc="lower center", ncol=len(labs))
     fig.tight_layout(rect=(0, 0.08, 1, 1))

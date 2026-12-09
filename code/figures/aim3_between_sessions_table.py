@@ -25,8 +25,9 @@ OUT = FIG3 / "between-sessions-table.tex"
 SESSIONS = [("Session 2 - 1hr", "Session 2"), ("Session 3 - 2hr", "Session 3"), ("Session 4 - End of Life", "Terminal")]
 ROWS = [("b_t", 25.0, "Implicit time (ms)", 1), ("b_t", 8.0, "", 1),
         ("b_amp", 25.0, "Amplitude ($\\mu$V)", 0), ("b_amp", 8.0, "", 0),
-        ("op_amp", 25.0, "Summed OPs ($\\mu$V)", 0), ("op_amp", 8.0, "", 0),
-        ("b_width", 25.0, "Width at 80\\% (ms)", 1), ("b_width", 8.0, "", 1)]   # 2026-11-08: width added
+        ("b_width", 25.0, "Width at 80\\% (ms)", 1), ("b_width", 8.0, "", 1),   # 2026-11-08: width added
+        ("op_amp", 25.0, "Summed OPs ($\\mu$V)", 0), ("op_amp", 8.0, "", 0)]
+# 2026-11-16: rows implicit time, amplitude, width, OPs; the "Flash" column is the stimulus strength, with its unit
 
 
 def holm(p):
@@ -68,8 +69,8 @@ def main():
         pc = "" if not np.isfinite(pmin) else f"{pmin:.2f}"
         body.append(f"{lab} & {fl:g} & " + " & ".join(cells) + f" & {pc} \\\\")
     L = ["% Written by code/figures/aim3_between_sessions_table.py; do not edit.",
-         "\\begin{tabular}{L{3.0cm}R{0.9cm}L{2.9cm}L{2.9cm}L{2.9cm}R{1.1cm}}", "\\hline",
-         "\\textbf{Measure} & \\textbf{Flash} & " + " & ".join(f"\\textbf{{{lab}}}\\newline (\\textit{{n}} = {ns[s]})" for s, lab in SESSIONS)
+         "\\begin{tabular}{L{2.6cm}R{1.6cm}L{2.9cm}L{2.9cm}L{2.9cm}R{1.0cm}}", "\\hline",
+         "\\textbf{Measure} & \\textbf{Stimulus strength}\\newline (cd$\\cdot$s/m$^2$) & " + " & ".join(f"\\textbf{{{lab}}}\\newline (\\textit{{n}} = {ns[s]})" for s, lab in SESSIONS)
          + " & \\textit{p}\\textsubscript{Holm} \\\\", "\\hline"]
     L += body + ["\\hline", "\\end{tabular}"]
     OUT.write_text(centre("\n".join(L) + "\n"), encoding="utf-8")

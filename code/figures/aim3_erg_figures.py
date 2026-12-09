@@ -4,7 +4,7 @@ Outputs (figures/aim3/):
   erg-waveforms.png     mean waveforms of animals 2-6, one row per cooling duration (both
                         ring levels; animal 3 S3 left out): test and control eye, Jet electrode, before /
                         during cooling / recovery, flash 25 cd.s/m2 (a-, b-wave) and the
-                        oscillatory potentials at flash 8 (75-300 Hz)
+                        oscillatory potentials at 25 cd.s/m2 (75-300 Hz; was 8 until 2026-11-16)
   erg-cooling-effect.png  change of each eye from its own recording before cooling (test vs
                         test, control vs control; 2026-11-01), per animal and cooling
                         duration, with the mean and its 95 % CI: b-wave implicit time,
@@ -102,7 +102,16 @@ def cooling_effect_figure(eff, out):
         ax.axhline(0, color="0.6", lw=0.7)
         for k, d in enumerate(DURS):
             rs = [r for r in eff if r["Comparison"].startswith("Cooling") and float(r["Flash"]) == float(fl)
-                  and r["Measure"] == meas and num(r["Duration_min"]) == d and int(r["Pig"]) in SHOWN]
+                  and r["Measure"] == meas and num(r["Duration_min"]) == d and int(r["Pig"]) in SHOWN and int(r["Pig"]) != 1]  # review 2026-11 item 107: animal 1 not drawn
+            # 2026-11-16: the test and control eye of the same animal joined by a thin line in the animal's
+            # colour, within one session length only
+            for r in rs:
+                vt, vc = num(r["dTest"]), num(r["dControl"])
+                if vt is not None and vc is not None:
+                    p, cd = int(r["Pig"]), cold(r)
+                    dx = 0.07 if cd else -0.07
+                    ax.plot([k - 0.2 + dx, k + 0.2 + dx], [vt, vc], "-", color=PIG_COLORS[(p - 1) % 6], lw=0.5,
+                            alpha=0.6, zorder=1)
             for col, off, mfc in (("dTest", -0.2, None), ("dControl", 0.2, "white")):
                 pts = [(int(r["Pig"]), num(r[col]), cold(r)) for r in rs if num(r[col]) is not None]
                 # 2026-11-08: the main results are over both ring temperatures; each session keeps its marker
@@ -124,11 +133,11 @@ def cooling_effect_figure(eff, out):
             ax.set_ylabel(ylab)
     from matplotlib.lines import Line2D
     h = [Line2D([], [], marker="o", ls="none", color=PIG_COLORS[p - 1], label=f"Animal {p}" + (" (exploratory)" if p == 1 else ""))
-         for p in sorted(SHOWN)]
+         for p in sorted(SHOWN) if p != 1]  # review 2026-11 item 107
     h += [Line2D([], [], marker="o", ls="none", color="0.3", label="Filled: test eye"),
           Line2D([], [], marker="o", ls="none", color="0.3", mfc="white", label="Open: control eye"),
-          Line2D([], [], marker="o", ls="none", color="0.5", label="Circle: ring about 9.5 °C"),
-          Line2D([], [], marker="^", ls="none", color="0.5", label="Triangle: ring about 4 °C"),
+          Line2D([], [], marker="o", ls="none", color="0.5", label="Circle: SCR about 9.5 °C"),
+          Line2D([], [], marker="^", ls="none", color="0.5", label="Triangle: SCR about 4 °C"),
           Line2D([], [], marker="s", ls="none", color="k", label="Mean of animals 2 to 6\nand 95% CI")]
     labels = [x.get_label() for x in h]
     from matplotlib.legend_handler import HandlerTuple
@@ -168,7 +177,7 @@ def dose_response_figure(recs, out):
                 ax.plot(x, y, mk, ms=4.5, color=PIG_COLORS[(p - 1) % 6], mfc="white" if g == "Post Jet" else None)
                 xs.append(x); ys.append(y)
         ax.axhline(0, color="0.7", lw=0.7)
-        ax.set_xlabel("Ring temperature at the recording, corrected (°C)")
+        ax.set_xlabel("SCR temperature at the recording, corrected (°C)")
         ax.set_ylabel(ylab)
         ax.set_title(f"{fl} cd·s/m²", fontsize=8.5)
         if len(xs) > 2:
@@ -211,8 +220,9 @@ def waveform_figure(recs, summ, rest, out):
     for i, (lab, ss) in enumerate(levels):
         nrow = {}
         for j, (eye, role) in enumerate((("RE", "Test"), ("LE", "Control"))):
+            # 2026-11-16: the OPs at 25 cd.s/m2 too (were at 8), so the whole figure is one stimulus strength
             for kind, col, fl, arr, xlim in (("erg", j, "25", "ours", (-10, 120)),
-                                             ("ops", 2 + j, "8", "ops", (0, 60))):
+                                             ("ops", 2 + j, "25", "ops", (0, 60))):
                 if kind == "ops" and not has_ops:
                     continue
                 ax = axes[i][col]
@@ -227,7 +237,7 @@ def waveform_figure(recs, summ, rest, out):
                 ax.axhline(0, color="0.85", lw=0.5); ax.axvline(0, color="0.85", lw=0.5)
                 ax.set_xlim(*xlim)
                 if i == 0:
-                    ax.set_title(f"{role} eye\n" + ("a- and b-wave, 25" if kind == "erg" else "OPs, 8") + " cd·s/m²",
+                    ax.set_title(f"{role} eye\n" + ("a- and b-wave, 25" if kind == "erg" else "OPs, 25") + " cd·s/m²",
                                  fontsize=8)
                 if col == 0:
                     ax.set_ylabel(f"{lab}\n({nrow.get('Intra Jet', 0)} sessions)\nµV")

@@ -122,7 +122,7 @@ def main():
     ax.axhline(SET_POINT_C, color="0.6", lw=0.8, ls="--")
     ax.plot(t, s["Tscr_C"], color=C_T, lw=1.2)
     ax.text(t.max(), SET_POINT_C + 1.2, "set point 4 °C", ha="right", va="bottom", fontsize=7, color="0.35")
-    ax.set_ylabel("Ring temperature (°C)")
+    ax.set_ylabel("SCR temperature (°C)")
     ax.set_ylim(0, 33)
     ax.set_title("(A) Pull-down and hold", fontsize=8, loc="left")
     ax.tick_params(labelbottom=False)

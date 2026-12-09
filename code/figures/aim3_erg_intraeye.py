@@ -139,8 +139,9 @@ def effects_table(d, iop, summ):
     pressure). The CI is given on the test-against-control difference with the ring at about 9.5 C; the ring-about-4-C
     rows (one or two sessions) give the means only. p_Holm only for the primary measures at about 9.5 C."""
     head = "% Written by code/figures/aim3_erg_intraeye.py; do not edit."
-    colspec = "L{3.9cm}R{0.8cm}L{1.5cm}L{1.5cm}L{2.9cm}R{1.0cm}R{0.9cm}"   # 2026-11-12: first column 3.6 cm so each measure fits on one line; 2026-11-08: g column added; 2026-11-12: Min column 0.8 cm (bold "Min" ran into the next header)
-    th = ("\\textbf{Measure} & \\textbf{Min} & \\textbf{Test eye} & \\textbf{Control eye} & "
+    # 2026-11-16: unit next to every name - "Min" -> "Duration (min)" (was L{3.9cm}R{0.8cm}...)
+    colspec = "L{3.0cm}R{1.75cm}L{1.5cm}L{1.5cm}L{2.9cm}R{1.0cm}R{0.9cm}"   # 2026-11-12: first column 3.6 cm so each measure fits on one line; 2026-11-08: g column added; 2026-11-12: Min column 0.8 cm (bold "Min" ran into the next header)
+    th = ("\\textbf{Measure} & \\textbf{Duration (min)} & \\textbf{Test eye} & \\textbf{Control eye} & "
           "\\textbf{Test against control} & \\textit{p}\\textsubscript{Holm} & \\textit{g} \\\\")
     # 2026-11-08: one block, both ring temperatures together (animals 2-6); the ring-level split stays in
     # erg_intraeye.csv and is reported in the text only where it changes a result
@@ -200,17 +201,19 @@ def effects_table(d, iop, summ):
             x = g[g.Duration_min == dur].Test_minus_Control.astype(float).dropna()
             n = len(x)
             gi = x.mean() / x.std(ddof=1) * (1 - 3 / (4 * (n - 1) - 1)) if n > 2 and x.std(ddof=1) > 0 else np.nan
-            out.append(f"{'Intraocular pressure' if k == 0 else ''} & {dur} & " + " & ".join(cs)
+            out.append(f"{'Intraocular pressure (mmHg)' if k == 0 else ''} & {dur} & " + " & ".join(cs)   # 2026-11-16: unit next to the name
                        + f" & {pcell(ph[dur]) if dur in ph else ''} & {sg(gi, 2) if np.isfinite(gi) else ''} \\\\")
         return out
 
     # 2026-11-08: the width goes with the other ERG measures of its flash; intraocular pressure has its own
     # table, with the IOP results (the file name erg-effects-secondary-table.tex is kept)
     width = lambda fl: [("b_width", fl, "Width at 80\\% (ms)")]
-    t25 = table(prim(25) + width(25), True)
-    t8 = table(prim(8) + width(8), True)
+    # 2026-11-16: rows in the order implicit time, amplitude, width, oscillatory potentials
+    order = lambda fl: prim(fl)[:2] + width(fl) + prim(fl)[2:]
+    t25 = table(order(25), True)
+    t8 = table(order(8), True)
     # same columns as the ERG tables; the difference column wider so the interval stays on one line
-    sec = table([], True, iop_rows, cs="L{3.6cm}R{0.8cm}L{1.5cm}L{1.5cm}L{3.4cm}R{1.0cm}R{0.9cm}")
+    sec = table([], True, iop_rows, cs="L{3.3cm}R{1.75cm}L{1.5cm}L{1.5cm}L{3.4cm}R{1.0cm}R{0.9cm}")
     return t25, t8, sec
 
 

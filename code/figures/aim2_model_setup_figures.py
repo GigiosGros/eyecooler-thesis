@@ -11,7 +11,8 @@ This script copies the six pictures unchanged: first as snapshots into figures/a
 then under their thesis names into figures/aim2/, and records both in figures/aim2/MANIFEST.json.
 
 Run:  python code/figures/aim2_model_setup_figures.py            (from the snapshots)
-      python code/figures/aim2_model_setup_figures.py --refresh  (re-copy the snapshots first)
+      python code/figures/aim2_model_setup_figures.py --refresh  (re-copy the snapshots first, except the edited hx-boundaries.png)
+      python code/figures/aim2_model_setup_figures.py --refresh-hx  (also re-copy hx-boundaries.png from the origin: loses the legend edit)
 """
 import shutil
 import sys
@@ -19,7 +20,8 @@ import sys
 from provenance import FIG, SOURCES, record
 
 BOX = FIG.parents[4]  # .../Eye Cooler
-ORIGIN = BOX / "03 - Experiments & Data" / "Analysis Code" / "scr-heat-replica" / "results" / "figures_2026-10-12" / "model_setup_comsol_thesis"
+# 2026-12-09: the replica moved on 2026-11-25 into the Computational model project folder
+ORIGIN = BOX / "03 - Experiments & Data" / "Computational model" / "PhD thesis" / "Analysis Code" / "scr-heat-replica" / "results" / "figures_2026-10-12" / "model_setup_comsol_thesis"
 SNAP = SOURCES / "model_setup"
 NAMES = {"eye-geometry.png": "model-domains.png",
          "eye-boundaries.png": "model-boundary-conditions.png",
@@ -61,15 +63,21 @@ for src, dst in (("eye-geometry.png", "model-domains.png"), ("eye-boundaries.png
 # (sweep W13: heat on the annulus of radius 7 to 13 mm, the rest of the module plane an outer wall), drawn by
 # scr-heat-replica/dev/make_hx_boundaries_python.py (6.0 in wide, legend 7.5 pt). Replaces the COMSOL picture
 # hx-boundaries.png, which showed COMSOL's heated faces.
+# 2026-11-23: the snapshot hx-boundaries.png is the version committed in d84e613, whose legend swatches carry the
+# shaded colours that the 3-D view actually draws (e.g. heated annulus 115,26,17) instead of the unshaded ones of
+# the drawing script. That edit exists only here, so --refresh no longer re-copies hx-boundaries.png from the origin
+# (it would bring the old legend back); pass --refresh-hx to take the origin drawing again on purpose.
 ORIGIN_HX = ORIGIN.parents[1] / "figures_2026-11-11" / "hx_boundaries_python"
 for n in ("hx-boundaries.png", "MANIFEST.json"):
-    if "--refresh" in sys.argv or not (SNAP_PY / ("hx_" + n if n == "MANIFEST.json" else n)).exists():
-        shutil.copy2(ORIGIN_HX / n, SNAP_PY / ("hx_" + n if n == "MANIFEST.json" else n))
+    snap = SNAP_PY / ("hx_" + n if n == "MANIFEST.json" else n)
+    if "--refresh-hx" in sys.argv or not snap.exists() or ("--refresh" in sys.argv and n != "hx-boundaries.png"):
+        shutil.copy2(ORIGIN_HX / n, snap)
 shutil.copy2(SNAP_PY / "hx-boundaries.png", FIG / "heat-exchanger-boundary-conditions.png")
 record(__file__, [FIG / "heat-exchanger-boundary-conditions.png"], [SNAP_PY / "hx-boundaries.png", SNAP_PY / "hx_MANIFEST.json"],
        origins={"hx-boundaries.png": "scr-heat-replica/results/figures_2026-11-11/hx_boundaries_python/hx-boundaries.png",
                 "hx_MANIFEST.json": "scr-heat-replica/results/figures_2026-11-11/hx_boundaries_python/MANIFEST.json"},
-       notes="copied unchanged; Python set-up of the heat-exchanger runs (heated annulus 7-13 mm, module_plane air, mesh normal), "
-             "drawn by scr-heat-replica/dev/make_hx_boundaries_python.py. Superseded COMSOL version kept in "
+       notes="copied unchanged from the snapshot; Python set-up of the heat-exchanger runs (heated annulus 7-13 mm, module_plane air, "
+             "mesh normal), drawn by scr-heat-replica/dev/make_hx_boundaries_python.py, legend swatches then set to the shaded "
+             "colours drawn in the 3-D view (thesis commit d84e613; snapshot updated 2026-11-23). Superseded COMSOL version kept in "
              "figures/aim2/_superseded_2026-11-11/heat-exchanger-boundary-conditions.png")
 print("wrote heat-exchanger-boundary-conditions.png")

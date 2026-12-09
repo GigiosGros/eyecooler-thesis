@@ -110,7 +110,7 @@ BODIES = {
     "Lens": ("#cfdcec", 3), "Ciliary Body": ("#d9b8a6", 3), "Acqueous": ("#dbeef9", 2),
     "Cornea": ("#c9dff0", 3), "Ring": ("#9aa3ad", 4), "TEC LAyer": ("#5d6770", 4),
 }
-TEXT = [("Vitreous humor", (-6.2, -12.0)), ("Lens", (0, -5.9)), ("Ring", (10.3, -0.6)),
+TEXT = [("Vitreous humor", (-6.2, -12.0)), ("Lens", (0, -5.9)), ("SCR", (10.3, -0.6)),
         ("Eyelid", (-15.6, -3.2)), ("Eyelid", (15.6, -3.2)), ("Orbital fat", (-11.5, -38.5)),
         ("Retina domain\n(includes the optic nerve)", (6.4, -39.2)),
         ("Muscle", (-9.6, -29.5)),

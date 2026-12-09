@@ -67,7 +67,7 @@ def main():
     a.text(v1["s"].min(), 35.25, "35 °C", fontsize=8, color="0.35", va="bottom")
     a.set_ylabel("Temperature (°C)", fontsize=9)
     a.set_ylim(5, 38)
-    a.set_title("(A) Original ring (v1)", loc="left", fontsize=10)
+    a.set_title("(A) Original SCR (v1)", loc="left", fontsize=10)
     h, l = a.get_legend_handles_labels()
     o = [l.index(TIMES[t][0]) for t in sorted(TIMES)]
     a.legend([h[i] for i in o], [l[i] for i in o], frameon=False, fontsize=9, loc="lower center")
@@ -85,7 +85,7 @@ def main():
     b.axhline(0, color="0.35", lw=0.8)
     b.set_ylabel("Difference from v1\nafter 35 min (°C)", fontsize=9)
     b.set_xlabel("Distance along the retina from the posterior pole (mm)", fontsize=9)
-    b.set_title("(B) Other rings against v1", loc="left", fontsize=10)
+    b.set_title("(B) Other SCRs against v1", loc="left", fontsize=10)
     b.legend(frameon=False, fontsize=9, ncol=2, loc="upper center")
     b.grid(axis="y", color="0.9", lw=0.6)
     dst = FIG / "retina-temperature-profile.png"

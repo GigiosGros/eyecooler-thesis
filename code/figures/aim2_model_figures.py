@@ -20,7 +20,7 @@ eye (eye / total) and the selection of which energy balances closed (closure < 0
 Run:  python code/figures/aim2_model_figures.py            (from the snapshots)
       python code/figures/aim2_model_figures.py --refresh  (re-copy the snapshots first)
 Every run updates figures/aim2/MANIFEST.json (script, inputs, SHA-256, origins).
-Conventions: temperatures in degC; "heat exchanger", not "waterblock"; "ring", not "SCR";
+Conventions: temperatures in degC; "heat exchanger", not "waterblock"; "SCR", not "ring" (2026-11-23);
 site names as Chapter 2 (model optic nerve head = proximal optic nerve; probe 1 cm
 behind the globe = distal optic nerve; retina domain mean = average retina).
 """
@@ -242,8 +242,8 @@ CH = [("SCR", "SCR"), ("Anterior Sclera", "Anterior sclera"), ("Equatorial Scler
 CCOL = {"SCR": SITE_C["Ring"], "Anterior Sclera": SITE_C["Anterior Sclera"],
         "Equatorial Sclera": SITE_C["Equatorial Sclera"], "Vitreous": SITE_C["Vitreous Humor"],
         "Posterior Sclera": SITE_C["Posterior Sclera"], "Optic Nerve": SITE_C["Optic Nerve Head"]}
-comps = [("Human__aluminum_original__vs__Human__ceramic_original", "(A) Aluminum − ceramic ring"),
-         ("Human__aluminum_original__vs__Human__aluminum_reduced_bulk", "(B) Original − reduced-bulk ring")]
+comps = [("Human__aluminum_original__vs__Human__ceramic_original", "(A) Aluminum − alumina SCR"),
+         ("Human__aluminum_original__vs__Human__aluminum_reduced_bulk", "(B) Original − reduced-bulk SCR")]
 # x range from the data: every interval drawn in full, plus room for the n labels at right
 _ci = pd.concat([pd.read_csv(xdata(d)) for d, _ in comps])
 X_LO = np.floor(min(_ci.ci90_low.min(), -2)) - 0.5
@@ -284,12 +284,12 @@ ax = axs[0]
 for k, m in enumerate(["Aluminum", "Ceramic", "Glass"]):
     vals = [mat[(mat.material == m) & (mat.site == s)].epsilon.iloc[0] for s in ORDER]
     ax.bar(x + (k - 1) * w, vals, w, color=MC[m], edgecolor="k", lw=0.5, label=ML[m])
-ax.set_title("(A) Ring material (v1)", fontsize=10, loc="left")
+ax.set_title("(A) SCR material (v1)", fontsize=10, loc="left")
 ax = axs[1]
 for k, v in enumerate(["V1", "V2", "V3"]):
     vals = [geo[(geo.variant == v) & (geo.site == s)].epsilon.iloc[0] for s in ORDER]
     ax.bar(x + (k - 1) * w, vals, w, color=DES_C[v], edgecolor="k", lw=0.5, label=v.lower())
-ax.set_title("(B) Ring geometry (aluminum)", fontsize=10, loc="left")
+ax.set_title("(B) SCR geometry (aluminum)", fontsize=10, loc="left")
 for ax in axs:
     ax.set_xticks(x, [NAME[s].replace(" sclera", "\nsclera").replace(" optic", "\noptic")
                       .replace("Average ", "Average\n") for s in ORDER], fontsize=8.5)
@@ -333,7 +333,7 @@ def energy_split(mark_open, name):
     for i, v in enumerate(["v1", "v2", "v3"]):
         ax.text(np.mean(pos[3*i:3*i+3]), -1120, v, ha="center", fontsize=10, fontweight="bold")
     ax.set_ylabel("Heat drawn over 35 min, whole device (J)")
-    ax.set_xlabel("\nInsulating layer (mm), by ring", fontsize=9)
+    ax.set_xlabel("\nInsulating layer (mm), by SCR", fontsize=9)
     handles = [Patch(fc=IC[k], ec="k", label=k) for k in IC]
     if mark_open:
         handles.append(Patch(fc="white", ec="k", hatch="///", label="incomplete (mesh not stored)"))
@@ -361,7 +361,7 @@ for tgt, (ls, mk, filled) in TARGET_STYLE.items():
                 mfc=SITE_C[s] if filled else "white")
 ax.set_xlabel("Body temperature (°C)")
 ax.set_xticks([35, 37, 39])
-ax.set_ylabel("Ring temperature needed (°C)")
+ax.set_ylabel("TEC temperature needed (°C)")
 ax.set_ylim(-40, 36)
 hs = [plt.Line2D([], [], color=SITE_C[s], lw=2, label=NAME[s].replace("\n", " "))
       for s in ["Vitreous Humor", "Retina Avg", "Posterior Sclera", "Optic Nerve Head"]]
@@ -372,9 +372,9 @@ save(fig, "required-ring-temperature.png")
 
 # 6 ---- model vs ex vivo
 mv = pd.read_csv(mdata("10_exvivo_comparison/model_vs_exvivo.csv"))
-GM = {"Human Fresh Aluminum Original": ("o", "Original ring / v1"),
-      "Human Fresh Aluminum Reduced Bulk": ("s", "Reduced-bulk ring / v2"),
-      "Human Fresh Ceramic Original": ("^", "Ceramic ring / v1, aluminum oxide")}
+GM = {"Human Fresh Aluminum Original": ("o", "Original SCR / v1"),
+      "Human Fresh Aluminum Reduced Bulk": ("s", "Reduced-bulk SCR / v2"),
+      "Human Fresh Ceramic Original": ("^", "Alumina SCR / v1")}
 fig, ax = plt.subplots(figsize=(5.2, 4.6), constrained_layout=True)
 ax.plot([0, 1], [0, 1], color="k", lw=0.8, ls="--")
 for _, r in mv.iterrows():
@@ -445,11 +445,11 @@ ax.legend(frameon=False, fontsize=8, ncol=1, loc="center left", bbox_to_anchor=(
 save(fig, "model-time-course.png")
 
 # 9 ---- model vs ex vivo time courses, the three tested rings, absolute temperature, 0-20 min
-RINGS = [("Human__aluminum_original", "Original ring", "model v1",
+RINGS = [("Human__aluminum_original", "Original SCR", "model v1",
           (ts.study == "Cooling, baseline point") & (ts.variant == "V1")),
-         ("Human__aluminum_reduced_bulk", "Reduced-bulk ring", "model v2",
+         ("Human__aluminum_reduced_bulk", "Reduced-bulk SCR", "model v2",
           (ts.study == "Cooling, baseline point") & (ts.variant == "V2")),
-         ("Human__ceramic_original", "Ceramic ring", "model v1, aluminum oxide",
+         ("Human__ceramic_original", "Alumina SCR", "model v1, alumina",
           (ts.study == "Material, V1") & (ts.material == "Ceramic"))]
 PAIRS = [("SCR", "SCR", "SCR"), ("Anterior Sclera", "Anterior Sclera", "Anterior sclera"),
          ("Equatorial Sclera", "Equatorial Sclera", "Equatorial sclera"),

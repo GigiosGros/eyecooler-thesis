@@ -71,7 +71,7 @@ ax.text(72, 312, "Integrated control board, revision 1.0", fontsize=T_NOTE, colo
 
 # left, outside the board
 box(XL, 266, WL, 24, "12 V supply")
-box(XL, 149, WL, 36, "Thermistors", "ring (control)\n5 ocular sites")
+box(XL, 149, WL, 36, "Thermistors", "SCR (control)\n5 ocular sites")
 box(XL, 47, WL, 26, "Operator PC")
 # column A
 box(XA, 256, WA, 44, "Regulators", "5 V (switching)\nand 3.3 V rails")
@@ -86,7 +86,7 @@ box(XC, 152, WC, 44, "ADN8831", "module controller\n(analog loop\nnot used)")
 box(XC, 96, WC, 36, "H-bridge", "4 MOSFETs, 5 V,\n10 mΩ sense")
 box(XC, 46, WC, 44, "Drivers", "pump and fan,\n12 V, pulse-width\nmodulated")
 # right, outside the board
-box(XR, 160, WR, 26, "Ring on\nthe eye")
+box(XR, 160, WR, 26, "SCR on\nthe eye")
 box(XR, 96, WR, 36, "Thermoelectric\nmodule")
 box(XR, 74, WR, 12, "Fan")
 box(XR, -2, WR, 72, "Coolant loop", "pump\n2 flow and\ncoolant-\ntemperature\nsensors\n2 pressure inputs")
@@ -129,12 +129,12 @@ note((XB + WB + XC) / 2, 185, "drive\n(DAC)")
 # reworks: removed (ring signal to the analog loop of the ADN8831)
 route([(124, 194), (124, 208), (271, 208), (271, 196)], GONE, ls=CUT, head=False)
 ax.plot([245], [208], marker="x", ms=4.5, mew=1.0, color=GONE, zorder=5)
-note(152, 209, "ring signal to the\nanalog loop (cut)", GONE, ha="center")
+note(152, 209, "SCR signal to the\nanalog loop (cut)", GONE, ha="center")
 # thermal
 route([(CR, 132), (CR, 160)], THERM)
 note(CR + 4, 146, "heat", THERM, ha="left", va="center")
 route([(CR, 186), (CR, 322), (3, 322), (3, 167), (XL, 167)], THERM, ls=DASH)
-note(217, 323, "ring temperature (feedback through the ring thermistor)", THERM)
+note(217, 323, "SCR temperature (feedback through the SCR thermistor)", THERM)
 
 # legend
 items = [(SIG, "-", "signal"), (PWR, "-", "power"), (THERM, DASH, "thermal"),

@@ -113,7 +113,7 @@ e = tab("run_epsilon.csv")
 e = e[e.source == "python"]
 mat = e[(e.study == "Material") & (e.variant == "V1")]
 MC = {"Aluminum": "#264653", "Ceramic": "#e9c46a", "Glass": "#8ecae6"}
-ML = {"Aluminum": "Aluminum", "Ceramic": "Aluminum oxide", "Glass": "Fused silica"}
+ML = {"Aluminum": "Aluminum", "Ceramic": "Alumina", "Glass": "Fused silica"}  # review 2026-11 item 59: "Alumina", as in the text
 geo = e[e.study == "Parametric baseline"]
 fig, axs = plt.subplots(2, 1, figsize=(8, 6.4), constrained_layout=True, sharey=True)
 x = np.arange(len(ORDER)); w = 0.26
@@ -121,12 +121,12 @@ ax = axs[0]
 for k, m in enumerate(["Aluminum", "Ceramic", "Glass"]):
     vals = [100 * mat[(mat.material == m) & (mat.site == s)].epsilon.iloc[0] for s in ORDER]
     ax.bar(x + (k - 1) * w, vals, w, color=MC[m], edgecolor="k", lw=0.5, label=ML[m])
-ax.set_title("(A) Ring material (v1)", fontsize=10, loc="left")
+ax.set_title("(A) SCR material (v1)", fontsize=10, loc="left")
 ax = axs[1]
 for k, v in enumerate(["V1", "V2", "V3"]):
     vals = [100 * geo[(geo.variant == v) & (geo.site == s)].epsilon.iloc[0] for s in ORDER]
     ax.bar(x + (k - 1) * w, vals, w, color=DES_C[v], edgecolor="k", lw=0.5, label=v.lower())
-ax.set_title("(B) Ring geometry (aluminum)", fontsize=10, loc="left")
+ax.set_title("(B) SCR geometry (aluminum)", fontsize=10, loc="left")
 for ax in axs:
     ax.set_xticks(x, [NAME[s].replace(" sclera", "\nsclera").replace(" optic", "\noptic")
                       .replace("Average ", "Average\n") for s in ORDER], fontsize=8.5)
@@ -156,7 +156,7 @@ axs[1, 0].text(34.9, -38, "below the 4 °C floor\nof the device", fontsize=7, co
 for ax in axs[1]:
     ax.set_xlabel("Body temperature (°C)")
 for ax in axs[:, 0]:
-    ax.set_ylabel("Ring temperature\nneeded (°C)")
+    ax.set_ylabel("TEC temperature\nneeded (°C)")
 ht = [plt.Line2D([], [], color="#444", ls="-", marker="o", label="site at 35 °C"),
       plt.Line2D([], [], color="#444", ls="--", marker="o", mfc="white", label="site at 32 °C")]
 fig.legend(handles=ht, frameon=False, fontsize=8.5, ncol=2, loc="lower center", bbox_to_anchor=(0.5, -0.06))
@@ -164,9 +164,9 @@ save(fig, "required-ring-temperature.png")
 
 # 6 ---- model vs ex vivo
 mv = tab("model_vs_exvivo.csv")
-GM = {"Human Fresh Aluminum Original": ("o", "Original ring / v1"),
-      "Human Fresh Aluminum Reduced Bulk": ("s", "Reduced-bulk ring / v2"),
-      "Human Fresh Ceramic Original": ("^", "Ceramic ring / v1, aluminum oxide")}
+GM = {"Human Fresh Aluminum Original": ("o", "Original SCR / v1"),
+      "Human Fresh Aluminum Reduced Bulk": ("s", "Reduced-bulk SCR / v2"),
+      "Human Fresh Ceramic Original": ("^", "Alumina SCR / v1")}
 fig, ax = plt.subplots(figsize=(5.2, 4.6), constrained_layout=True)
 ax.plot([0, 100], [0, 100], color="k", lw=0.8, ls="--")
 for _, r in mv.iterrows():
@@ -209,11 +209,11 @@ ax.legend(frameon=False, fontsize=8, ncol=1, loc="center left", bbox_to_anchor=(
 save(fig, "model-time-course.png")
 
 # 9 ---- model vs ex vivo time courses
-RINGS = [("Human__aluminum_original", "Original ring", "model v1",
+RINGS = [("Human__aluminum_original", "Original SCR", "model v1",
           (ts.study == "Cooling, baseline point") & (ts.variant == "V1")),
-         ("Human__aluminum_reduced_bulk", "Reduced-bulk ring", "model v2",
+         ("Human__aluminum_reduced_bulk", "Reduced-bulk SCR", "model v2",
           (ts.study == "Cooling, baseline point") & (ts.variant == "V2")),
-         ("Human__ceramic_original", "Ceramic ring", "model v1, aluminum oxide",
+         ("Human__ceramic_original", "Alumina SCR", "model v1, alumina",
           (ts.study == "Material, V1") & (ts.material == "Ceramic"))]
 PAIRS = [("SCR", "SCR", "SCR"), ("Anterior Sclera", "Anterior Sclera", "Anterior sclera"),
          ("Equatorial Sclera", "Equatorial Sclera", "Equatorial sclera"),
@@ -270,7 +270,7 @@ for ax, letter, v in zip(axs, "ABC", ("v1", "v2", "v3")):
     seg = np.stack([np.stack([x[i0], z[i0]], 1), np.stack([x[i1], z[i1]], 1)], 1)
     ax.add_collection(LineCollection(seg, colors="black", linewidths=0.45, alpha=0.8))
     ax.set_aspect("equal")
-    ax.set_title(f"({letter}) {v}", loc="left", fontsize=8.5)
+    ax.set_title(f"({letter}) SCR {v}", loc="left", fontsize=8.5)
     ax.set_xlabel("x (mm)", fontsize=8)
     ax.tick_params(labelsize=7.5)
 axs[0].set_ylabel("z (mm)", fontsize=8)
@@ -297,10 +297,10 @@ fig, (a, b) = plt.subplots(2, 1, figsize=(5.4, 4.9), sharex=True, constrained_la
 for t, (label, color, ls) in TIMES.items():
     a.plot(v1.s, v1[f"T_python_{t}min_C"], color=color, ls=ls, lw=2.0, label=label)
 a.axhline(35, color="0.35", lw=0.8, ls=":")
-a.text(v1.s.min(), 35.25, "35 °C", fontsize=8, color="0.35", va="bottom")
+a.text(v1.s.min(), 34.75, "35 °C", fontsize=8, color="0.35", va="top")  # review 2026-11 item 73: below the line, off the before-cooling curve
 a.set_ylabel("Temperature (°C)", fontsize=9)
 a.set_ylim(5, 38)
-a.set_title("(A) Original ring (v1)", loc="left", fontsize=10)
+a.set_title("(A) Original SCR (v1)", loc="left", fontsize=10)
 h, l = a.get_legend_handles_labels()
 o = [l.index(TIMES[t][0]) for t in sorted(TIMES)]
 a.legend([h[i] for i in o], [l[i] for i in o], frameon=False, fontsize=9, loc="lower center")
@@ -318,7 +318,7 @@ for v, (color, ls) in RC.items():
 b.axhline(0, color="0.35", lw=0.8)
 b.set_ylabel("Difference from v1\nafter 35 min (°C)", fontsize=9)
 b.set_xlabel("Distance along the retina from the posterior pole (mm)", fontsize=9)
-b.set_title("(B) Other rings against v1", loc="left", fontsize=10)
+b.set_title("(B) Other SCRs against v1", loc="left", fontsize=10)
 b.legend(frameon=False, fontsize=9, ncol=2, loc="upper center")
 b.grid(axis="y", color="0.9", lw=0.6)
 save(fig, "retina-temperature-profile.png")
@@ -344,7 +344,10 @@ for v in ["V1", "V2", "V3"]:
         # the eye share sits inside the eye segment, the part it describes
         ax.text(p, r.eye_J / 2, f"{r.eye_share_pct:.0f}%", ha="center", va="center", fontsize=7.5,
                 color="white", fontweight="bold")
-        labels.append({"Baseline": "none", "0.5 mm": "0.5", "1.0 mm": "1.0"}[sil])
+        # 2026-12-09 (post-defense change 5, as the deck): the eyelids' share too, of the same total
+        ax.text(p, r.eye_J + r.eyelids_J / 2, f"{100 * r.eyelids_J / r.drawn_J:.0f}%", ha="center", va="center",
+                fontsize=7.5, color="#5b2c2c", fontweight="bold")
+        labels.append({"Baseline": "0", "0.5 mm": "0.5", "1.0 mm": "1.0"}[sil])
         pos.append(p)
         p += 1
     p += 0.6
@@ -352,7 +355,7 @@ ax.set_xticks(pos, labels, fontsize=8)
 for i, v in enumerate(["v1", "v2", "v3"]):
     ax.text(np.mean(pos[3*i:3*i+3]), -1120, v, ha="center", fontsize=10, fontweight="bold")
 ax.set_ylabel("Heat drawn over 35 min, whole device (J)")
-ax.set_xlabel("Insulating layer (mm), by ring", fontsize=9, labelpad=14)
+ax.set_xlabel("Insulating layer thickness (mm)", fontsize=9, labelpad=14)
 ax.legend(handles=[Patch(fc=IC[k], ec="k", label=k) for k in IC], frameon=False, fontsize=8.5, ncol=3, loc="upper right")
 ax.set_ylim(0, 9200)
 save(fig, "energy-split.png")

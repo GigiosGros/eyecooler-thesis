@@ -67,10 +67,13 @@ ORIGINS = {
     / "erg_cohort_cooling_summary.csv",
     "master_iop.csv": THESIS / "figures" / "aim3" / "sources" / "master_iop.csv",
     "master_scores.csv": THESIS / "figures" / "aim3" / "sources" / "master_scores.csv",
+    # review 2026-11 item 126: per-run kinetics of the three human ring groups, for the paired means of panel B
+    **{f"exvivo_kinetics_{g}.csv": CODE / "thesis-analysis" / "results" / "02_groups" / g / "kinetics.csv"
+       for g in ("Human__aluminum_original", "Human__aluminum_reduced_bulk", "Human__ceramic_original")},
 }
 RINGS = [("original", "Aluminum", "Original"), ("reduced", "Aluminum", "Reduced Bulk"), ("ceramic", "Ceramic", "Original")]
-RING_LABEL = {"original": "original ring (aluminum)", "reduced": "reduced-bulk ring (aluminum)",
-              "ceramic": "ceramic ring (original geometry)"}
+RING_LABEL = {"original": "original SCR (aluminum)", "reduced": "reduced-bulk SCR (aluminum)",
+              "ceramic": "alumina SCR (original geometry)"}
 GRADES = [("bulbar redness (0-4)", "Bulbar"), ("limbal redness (0-4)", "Limbal"), ("corneal staining (0-4)", "Staining")]
 
 # Sites from anterior to posterior, as in Tables 2.4 and 2.5. Names used by each source.
@@ -123,17 +126,33 @@ def main():
 
     # ---------------------------------------------------------------- (B) rings, Aim 2 (2026-11-12: the three
     # rings measured in the human donor eyes at the probe sites, instead of the model)
-    def exv_ring(material, ring, site):
-        r = [x for x in ex if x["species"] == "Human" and x["status"] == "Fresh" and x["ring_material"] == material
-             and x["ring"] == ring and x["channel"] == NAME_EXVIVO[site]]
-        assert len(r) == 1, (material, ring, site)
-        return float(r[0]["dT_mean"]), float(r[0]["dT_sd"]), int(r[0]["n"])
-    rings = {key: {s: exv_ring(mat, ring, s) for s in SITES} for key, mat, ring in RINGS}
-    assert rings["original"] == human
+    # review 2026-11 item 126: paired means, as in Sections 3.3.2 and 3.3.3: at each site only the eyes with a reading
+    # for all three rings (eight eyes; four at the vitreous), mean and SD of each ring over those eyes
+    GROUP = {"original": "Human__aluminum_original", "reduced": "Human__aluminum_reduced_bulk",
+             "ceramic": "Human__ceramic_original"}
+    kin = {key: rows(f"exvivo_kinetics_{g}.csv") for key, g in GROUP.items()}
+    def eye_dT(key, site):
+        by = {}
+        for x in kin[key]:
+            if x["channel"] == NAME_EXVIVO[site]:
+                by.setdefault(x["eye"], []).append(float(x["dT"]))
+        return {e: sum(v) / len(v) for e, v in by.items()}
+    rings = {key: {} for key in GROUP}
+    for s in SITES:
+        per = {key: eye_dT(key, s) for key in GROUP}
+        eyes = sorted(set.intersection(*(set(v) for v in per.values())))
+        for key in GROUP:
+            v = [per[key][e] for e in eyes]
+            m = sum(v) / len(v)
+            sd = (sum((x - m) ** 2 for x in v) / (len(v) - 1)) ** 0.5
+            rings[key][s] = (m, sd, len(v))
+    for s in SITES:                    # the original ring's eyes are those with all three readings: same mean as in A
+        assert abs(rings["original"][s][0] - human[s][0]) < 1e-6 and rings["original"][s][2] == human[s][2], s
     for key, mat, ring in RINGS:
         for s in SITES:
-            values.append(("B", f"human donor eyes, {RING_LABEL[key]}", s, "", *rings[key][s],
-                           "exvivo_all_groups_summary.csv", f"Human/Fresh/{mat}/{ring}/{NAME_EXVIVO[s]}: dT_mean, dT_sd, n"))
+            values.append(("B", f"human donor eyes, {RING_LABEL[key]}, paired", s, "", *rings[key][s],
+                           f"exvivo_kinetics_{GROUP[key]}.csv",
+                           f"{NAME_EXVIVO[s]}: mean and SD of dT over the eyes with a reading for all three rings"))
 
     # ---------------------------------------------------------------- (C) in vivo, safety
     keep = lambda pig, session: pig in PIGS and not (pig == 3 and session.startswith("Session 3"))
@@ -201,10 +220,10 @@ def main():
     for k, (key, _, _) in enumerate(RINGS):
         axB.bar([x + (k - 1) * w3 for x in xs], [rings[key][s][0] for s in SITES], w3, color=C_RING[key],
                 yerr=[rings[key][s][1] for s in SITES], error_kw=ekw)
-    axB.set_title("(B) Rings in donor eyes, Aim 2", **TITLE)
+    axB.set_title("(B) SCRs in donor eyes, Aim 2", **TITLE)
     axB.legend(handles=[Patch(color=C_RING["original"], label="Original (aluminum; as in A)"),
                         Patch(color=C_RING["reduced"], label="Reduced bulk (aluminum)"),
-                        Patch(color=C_RING["ceramic"], label="Ceramic (original geometry)")],
+                        Patch(color=C_RING["ceramic"], label="Alumina (original geometry)")],
                frameon=False, fontsize=7.8, loc="upper right")
     for ax in (axA, axB):
         ax.set_xticks(list(xs), labels, fontsize=7.6)
@@ -223,7 +242,8 @@ def main():
     axI.set_xlim(-0.6, 2.6)
     axI.set_xlabel("Session length (min)")
     axI.set_ylabel("Intraocular pressure change,\ntest − control (mmHg)")
-    axI.set_title("(C) In vivo, Aim 3: safety", **TITLE)
+    axI.set_title("(C) In vivo, Aim 3: safety", pad=16, **TITLE)
+    axI.text(0.0, 1.02, "(i)", transform=axI.transAxes, ha="left", va="bottom", fontsize=9, fontweight="bold")
     for i, (m, lab) in enumerate(GRADES):
         by_val = {}
         for p, d, v in sorted(grade[m], key=lambda t: (t[0], t[1])):
@@ -241,6 +261,7 @@ def main():
     axG.set_ylim(min(gv) - 0.5, max(gv) + 0.5)
     axG.set_yticks(range(int(min(gv)), int(max(gv)) + 1))
     axG.set_ylabel("Grade change, test − control\n(steps of the 0–4 scale)")
+    axG.text(0.0, 1.02, "(ii)", transform=axG.transAxes, ha="left", va="bottom", fontsize=9, fontweight="bold")
 
     # (D) retinal function: during cooling, then after rewarming, each animal joined
     pos = {(key, d): 2.6 * i + (0 if key == "cooling" else 1) for i, d in enumerate(DURATIONS) for key in ("cooling", "after")}
@@ -263,9 +284,12 @@ def main():
     for i, d in enumerate(DURATIONS):
         axD.text(2.6 * i + 0.5, -0.11, f"{d} min", transform=axD.get_xaxis_transform(), ha="center", va="top", fontsize=8.5)
     axD.set_xlim(-0.6, 2.6 * 2 + 1.6)
-    axD.set_ylim(-5, 9)
+    # 2026-11-16: limits from the data, so no value is clipped (at 0.3-300 Hz animal 3, 60 min, after: -7.0 ms;
+    # the axis was fixed at -5 to 9 ms)
+    dv = [v for v in erg.values() if v is not None]
+    axD.set_ylim(min(-5, min(dv) - 1), max(9, max(dv) + 1))
     axD.set_ylabel("b-wave implicit time change,\ntest − control (ms)")
-    axD.set_title("(D) In vivo, Aim 3: retinal function", **TITLE)
+    axD.set_title("(D) In vivo, Aim 3: retinal function", pad=16, **TITLE)
 
     handles = [Line2D([], [], color=ANIMAL[p], marker="o", ms=4.5, ls="none", label=f"Animal {p}") for p in PIGS]
     handles.append(Line2D([], [], color="k", lw=1.4, label="Mean"))

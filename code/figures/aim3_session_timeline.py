@@ -148,7 +148,7 @@ def main():
         label(axB, dur / 2, "erg", f"{dur // 2}", C_ERG, 8)
     axB.text(62, Y["erg"] - 0.3, "Jet during cooling, at mid-session", ha="center",
              va="top", fontsize=6.6, color=C_ERG)
-    axB.text(62, Y["device"], "ring held at its set point", ha="center", va="center",
+    axB.text(62, Y["device"], "SCR held at its set point", ha="center", va="center",
              fontsize=6.8, color=C_DEV)
     axB.set_xticks([30, 60, 120])
 
@@ -159,6 +159,13 @@ def main():
     label(axC, rem, "device", "removal", C_DEV, -9)
     point(axC, ja, "erg", C_ERG)
     label(axC, ja, "erg", "Jet", C_ERG, -9)
+    # 2026-12-09 (post-defense change 6, as the deck): a rewarming arrow from switch-off to the Jet recording
+    # after it, drawn like the dark-adaptation arrow; "rewarming", not "rewarmed" (the SCR was 73-97 % rewarmed at
+    # the recovery recordings, Ch. 4)
+    axC.annotate("", xy=(ja, Y["erg"] + 0.55), xytext=(0, Y["erg"] + 0.55),
+                 arrowprops=dict(arrowstyle="<->", lw=0.7, color="0.35"))
+    axC.text(ja / 2 + 1.0, Y["erg"] + 0.62, f"rewarming\n{round(ja)} min",   # 1 min right of centre: clear of switch-off
+             fontsize=6.4, ha="center", va="bottom", color="0.25")
     point(axC, rma, "erg", C_ERG)
     label(axC, rma, "erg", "RM", C_ERG, 8)
     # the same open markers as before cooling: staining in the dark, then tonometry and photos with the lights on

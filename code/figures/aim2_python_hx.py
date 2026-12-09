@@ -100,26 +100,46 @@ print("points where the hottest aluminium exceeds the face peak:", int((pk.hotte
 pk.to_csv(HX / "hx_36points_peak.csv", index=False)
 print(pk.groupby("design").peak_C.max())
 
-fig = plt.figure(figsize=(7.5, 3.4), constrained_layout=True)
-sub = fig.add_gridspec(1, 3, wspace=0.05)
-for k, v in enumerate(("v1", "v2", "v3")):
-    ax = fig.add_subplot(sub[k], sharey=None if k == 0 else fig.axes[-1])
-    s = pk[pk.design == v]
-    ax.scatter(s.inlet_C, s.peak_C, s=14, marker=DES_M[v], color=DES_C[v], alpha=0.7)
+# 2026-12-09 (post-defense change 3): the figure shows the heated face AVERAGED over the face, as in the
+# defense deck (deck_hx_face.py). The single hottest node (pk above) stays the check against the 43 C limit in the
+# text: in v3 it rises 3.9-5.3x as far above the inlet as the face average, where the face touches the coolant, in
+# unsteady flow on meshes that do not resolve the wall layers, so it is an upper estimate (open point O-C3-9).
+# All 36 points per design; colour = flow, filled = 15.5 W, open = 10 W, square = room 10 C, circle = room 35 C,
+# small sideways offsets so that no point hides another (before, room-temperature pairs overlapped).
+from matplotlib.lines import Line2D  # noqa: E402
+FC = {0.10: "#c0392b", 0.25: "#d9822b", 0.50: "#2b4c7e"}
+OFF = {0.10: -1.6, 0.25: 0.0, 0.50: 1.6}
+AOFF, AMK = {10.0: -0.35, 35.0: 0.35}, {10.0: "s", 35.0: "o"}
+assert d.groupby("design").size().eq(36).all()
+fig, axs = plt.subplots(1, 3, figsize=(7.5, 3.6), sharey=True, constrained_layout=True)
+for ax, v in zip(axs, ("v1", "v2", "v3")):
+    s = d[d.design == v]
+    for r in s.itertuples():
+        filled = r.power_W == 15.5
+        ax.scatter(r.inlet_C + OFF[r.flow_L_min] + AOFF[r.ambient_C], r.face_C, s=20, marker=AMK[r.ambient_C],
+                   color=FC[r.flow_L_min] if filled else "white", edgecolors=FC[r.flow_L_min], linewidths=1.0,
+                   zorder=3)
     ax.axhline(43, color="#922b21", lw=1.2)
-    ax.set_ylim(0, 46)
-    ax.set_xticks(sorted(s.inlet_C.unique()))
-    ax.set_title(v, fontsize=9)
-    ax.set_xlabel("Coolant inlet temperature (°C)" if k == 1 else "")
-    if k == 0:
-        ax.set_ylabel("Peak temperature of the\nheat exchanger (°C)")
-    else:
-        ax.tick_params(labelleft=False)
-    if k == 2:
-        ax.text(0.97, 0.90, "43 °C limit", transform=ax.transAxes, ha="right", color="#922b21", fontsize=8)
+    ax.set_ylim(0, 47)
+    ax.set_xlim(0, 25)
+    ax.set_xticks(list(INLETS))
+    ax.set_title(f"{v}  (max {s.face_C.max():.1f} °C)", fontsize=10)
+    ax.grid(axis="y", color="#dddddd", lw=0.6)
+axs[0].set_ylabel("TEC hot side, averaged\nover the face (°C)")
+axs[1].set_xlabel("Coolant inlet temperature (°C)")
+axs[0].text(0.6, 44, "43 °C limit, IEC 60601-1", color="#922b21", fontsize=8.5, va="bottom")
+h = [Line2D([], [], ls="", marker="o", color=FC[f], ms=6, label=f"{f:.2f} L/min") for f in FC]
+h += [Line2D([], [], ls="", marker="o", mfc="k", mec="k", ms=6, label="15.5 W"),
+      Line2D([], [], ls="", marker="o", mfc="white", mec="k", ms=6, label="10 W"),
+      Line2D([], [], ls="", marker="s", mfc="white", mec="k", ms=6, label="room 10 °C"),
+      Line2D([], [], ls="", marker="o", mfc="white", mec="k", ms=6, label="room 35 °C")]
+blank = Line2D([], [], ls="", label=" ")
+h = [h[0], h[3], h[1], h[4], h[2], blank, h[5], h[6]]
+fig.legend(handles=h, loc="outside lower center", ncol=4, frameon=False, fontsize=8.5)
+print("face average max", d.groupby("design").face_C.max().round(2).to_dict())
 dst = FIG / "heat-exchanger-performance.png"
 fig.savefig(dst, bbox_inches="tight", facecolor="white")
 plt.close(fig)
 record(__file__, [dst], sorted(HX / f for f in FILES) + [HX / "hx_36points.csv", HX / "hx_summary.csv"],
        origins={"python": "scr-heat-replica results/waterblock_research_2026-10-27, code 735b4f3, results ef68008"},
-       notes="Same heat on the three heat exchangers: sweep W13 (water) with the superposition of each case; W3 for hottest aluminium and heat balance.")
+       notes="Same heat on the three heat exchangers: sweep W13 (water) with the superposition of each case; W3 for hottest aluminium and heat balance. Since 2026-12-09 the figure plots the face-AVERAGE temperature (hx_36points.csv, as the defense deck); the hottest node (hx_36points_peak.csv) is the 43 C check in the text.")

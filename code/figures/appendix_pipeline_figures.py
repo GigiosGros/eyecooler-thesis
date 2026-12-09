@@ -17,7 +17,10 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 from provenance import THESIS, record  # noqa: E402
 
 BOX = THESIS.parents[2]
-CODE = BOX / "03 - Experiments & Data" / "Analysis Code"
+DATA = BOX / "03 - Experiments & Data"
+# 2026-12-09: the analysis packages moved on 2026-11-25 into each project's own Analysis Code folder
+PKG = {"thesis-analysis": "Ex-Vivo/Analysis Code/thesis-analysis",
+       "thesis-model-analysis": "Computational model/PhD thesis/Analysis Code/thesis-model-analysis"}
 OUT = THESIS / "figures" / "appendix"
 SRC = OUT / "sources"
 
@@ -26,8 +29,8 @@ ANALYSIS = [
     ("2  Calibration", "Human: line through the three\nplateaus of each channel\nPorcine: fixed linear transfer", True),
     ("3  Denoising", "Median filter, 51 samples\nreflection at cooling onset\nzero-phase Butterworth 0.01 Hz", True),
     ("4  Quality control", "Hardware gate, fit gate\n(R² ≥ 0.85), micro-CT spatial\nscreen, manual exclusions", True),
-    ("5  Endpoints", "T_initial, T_final, ΔT\nt50, t90, plateau SD", True),
-    ("6  Statistics", "Per site: paired or Welch t,\nHolm, Hedges g, donor repeat\n90 % CI of each difference", True),
+    ("5  Endpoints", "initial and final temperature,\nΔT, t50, t90, plateau SD", True),  # review 2026-11 item 149: no undefined symbols
+    ("6  Statistics", "Per site: paired or Welch t,\nHolm, Hedges' g, donor repeat\n90 % CI of each difference", True),
     ("7  Outputs", "results/ folders 00–08\ntables, figures, run log\nSHA-256 of every recording file", False),
 ]
 MODEL = [
@@ -35,9 +38,9 @@ MODEL = [
     ("2  Run registry", "523 runs from 32 files\nunits °C and min, 35-min cut\nv3 eye-flux sign restored", True),
     # P88 (2026-10-19): the text reports the change to the next finer mesh, not the GCI
     ("3  Verification", "Change to the next finer\nmesh (°C), SCR and water-\nblock energy closure", True),
-    ("4  Metrics", "T_final, ΔT, t50, t90, τ\nenergy split, R_th, R_WB\nReynolds numbers", True),
-    ("5  Effectiveness", "Superposition fit: ε per site\nring temperature for targets\ndesign differences vs mesh change", True),
-    ("6  Ex-vivo comparison", "ε and t90 vs human\nex-vivo results\n(Al, ceramic, reduced bulk)", True),
+    ("4  Metrics", "final temperature, ΔT, t50, t90,\ntime constant\nenergy split, thermal resistances\nReynolds numbers", True),  # review 2026-11 item 149
+    ("5  Effectiveness", "Superposition fit: effectiveness per site\nring temperature for targets\ndesign differences vs mesh change", True),
+    ("6  Ex-vivo comparison", "ε and t90 vs human\nex-vivo results\n(aluminum, alumina,\nreduced bulk)", True),
     ("7  Outputs", "results/ folders 00–11\nworkbook, report, run log\nSHA-256 of each COMSOL export", False),
 ]
 
@@ -50,16 +53,19 @@ W_PT = 432.0                       # 6.0 in
 T_TITLE, T_BODY = 8.0, 7.0
 PAD, GAP = 4.0, 8.0                # inner padding of a box; horizontal gap between boxes (holds the arrow)
 REWRAP = {
+    # review 2026-11 item 149: the new wording wrapped to fit the original box size (no box grows)
+    "5  Endpoints": "initial and final\ntemperature, ΔT, t50,\nt90, plateau SD",
+    "4  Metrics": "final temperature, ΔT,\nt50, t90, time constant\nenergy split, thermal\nresistances\nReynolds numbers",
     "2  Calibration": "Human: line through the\nthree plateaus of each\nchannel\nPorcine: fixed linear\ntransfer",
     "3  Denoising": "Median filter, 51 samples\nreflection at cooling onset\nzero-phase Butterworth\n0.01 Hz",
     "4  Quality control": "Hardware gate, fit gate\n(R² ≥ 0.85), micro-CT\nspatial screen, manual\nexclusions",
-    "6  Statistics": "Per site: paired or\nWelch t, Holm, Hedges g,\ndonor repeat\n90 % CI of each difference",
+    "6  Statistics": "Per site: paired or\nWelch t, Holm, Hedges' g,\ndonor repeat\n90 % CI of each difference",
     "7  Outputs|a": "results/ folders 00–08\ntables, figures, run log\nSHA-256 of every\nrecording file",
     "1  COMSOL exports": "SCR: mesh, parametric,\nmaterial, silicone, reheat,\nenergy files\nWater block: stationary,\nsweep",
     "2  Run registry": "523 runs from 32 files\nunits °C and min,\n35-min cut\nv3 eye-flux sign restored",
     "3  Verification": "Change to the next finer\nmesh (°C), SCR and\nwater-block energy\nclosure",
-    "5  Effectiveness": "Superposition fit:\nε per site\nring temperature\nfor targets\ndesign differences\nvs mesh change",
-    "6  Ex-vivo comparison": "ε and t90 vs human\nex-vivo results\n(Al, ceramic, reduced\nbulk)",
+    "5  Effectiveness": "Superposition fit:\neffectiveness per site\nring temperature\nfor targets\ndesign differences\nvs mesh change",
+    "6  Ex-vivo comparison": "ε and t90 vs human\nex-vivo results\n(aluminum, alumina,\nreduced bulk)",
     "7  Outputs|m": "results/ folders 00–11\nworkbook, report, run log\nSHA-256 of each\nCOMSOL export",
 }
 TITLE_WRAP = {"6  Ex-vivo comparison": ["6  Ex-vivo", "comparison"]}   # second line aligned after the number
@@ -128,10 +134,10 @@ def main():
             ("model_pipeline.png", MODEL, "#E9F2EA", "#2F4F3C", "thesis-model-analysis")]
     for name, stages, fill, edge, pkg in jobs:
         snap = SRC / f"{pkg}__config.toml"
-        snap.write_bytes((CODE / pkg / "config" / "config.toml").read_bytes())   # the configuration the text describes
+        snap.write_bytes((DATA / PKG[pkg] / "config" / "config.toml").read_bytes())   # the configuration the text describes
         draw(stages, fill, edge, OUT / name)
         record(__file__, [OUT / name], [snap], manifest=OUT / "MANIFEST.json",
-               origins={snap.name: f"03 - Experiments & Data/Analysis Code/{pkg}/config/config.toml"})
+               origins={snap.name: f"03 - Experiments & Data/{PKG[pkg]}/config/config.toml"})
         print("wrote", name)
 
 

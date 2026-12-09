@@ -13,8 +13,8 @@ Inputs (copied and reduced by --refresh into figures/aim3/sources/histology/):
 
 Animal 1 has no slide 5 (its slides are 1, 9 and 10): slide 10 is used, the scan showing
 the whole section of each eye (Pig 1 Test_10_200X_FullEye.jpg; Pig 1 Control_10_200X_HalfEye.jpg, whose
-"HalfEye" scan holds the whole section). Animals 5 and 6 are added with
---refresh once their sections are scanned.
+"HalfEye" scan holds the whole section). Animals 5 and 6 (filed as P5T10.jpg, P6C5.jpg, ...) added 2026-11-23;
+animal 5 has only slide 10 scanned, so slide 10 is used.
 
 Run:  python code/figures/aim3_appendix_histology.py [--refresh]
 """
@@ -34,9 +34,11 @@ SRC = FIG3 / "sources" / "histology"
 OUT = FIG3 / "appendix_histology"
 STUDY = Path(os.environ.get("LIVE_PIG_STUDY", THESIS / "data" / "Live Pigs Safety Study"))
 SLIDE = 5
-SLIDE_OF = {1: 10}                  # animal -> slide, where slide 5 does not exist
+SLIDE_OF = {1: 10, 5: 10}           # animal -> slide, where slide 5 does not exist (animal 5: only slide 10 scanned)
 SLIDE_OF_EYE = {(3, "Test"): 10}     # 2026-11-12: slide chosen by me for one eye (animal 3 test eye: slide 10)
 SUFFIX_OF = {(1, "Test"): "_200X_FullEye", (1, "Control"): "_200X_HalfEye"}   # file-name suffix of those scans
+# 2026-11-23: animals 5 and 6 were filed as P<N><T|C><slide>.jpg (e.g. P5T10.jpg), not "Pig N Test_k.jpg"
+SHORT_NAMES = {5, 6}
 MAX_SIDE = 3000
 Image.MAX_IMAGE_PIXELS = None       # the slide scans are about 350 Mpx
 
@@ -46,6 +48,8 @@ def slide(pig, eye):
 
 
 def name(pig, eye):
+    if pig in SHORT_NAMES:
+        return f"P{pig}{eye[0]}{slide(pig, eye)}.jpg"
     return f"Pig {pig} {eye}_{slide(pig, eye)}{SUFFIX_OF.get((pig, eye), '')}.jpg"
 
 
